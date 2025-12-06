@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Matrix Management Consultants Private Limited</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="login-screen">
+    <div class="login-box">
+        <!-- Logo: assets/logo.png -->
+        <img src="assets/logo.png" class="logo" alt="MMC Logo">
+
+        <div class="login-title">
+            Matrix Management Consultants Private Limited
+        </div>
+
+        <input id="loginEmail" type="email" placeholder="Email ID">
+        <input id="loginPass" type="password" placeholder="Password">
+
+        <button id="loginBtn" class="btn-primary full-width">Login</button>
+
+        <p id="loginError" class="error-text"></p>
+    </div>
+</div>
+
+<!-- APP ROOT -->
+<div id="app-root">
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="company-name">MMC Admin Panel</div>
+
+            <div class="nav">
+                <button class="nav-btn active" data-screen="dashboard">Dashboard</button>
+                <button class="nav-btn" data-screen="clients">Client Registration</button>
+                <button class="nav-btn" data-screen="orders">Work Orders</button>
+                <button class="nav-btn" data-screen="invoices">Invoices</button>
+                <button class="nav-btn" data-screen="settings">Settings</button>
+                <button id="logoutBtn" class="nav-btn danger">Logout</button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <!-- DASHBOARD SCREEN -->
+            <section id="screen-dashboard" class="screen">
+                <div class="card">
+                    <h3>Dashboard Overview</h3>
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Clients</div>
+                            <div class="stat-value" id="statTotalClients">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Work Orders</div>
+                            <div class="stat-value" id="statTotalOrders">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Pending Orders</div>
+                            <div class="stat-value" id="statPendingOrders">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Order Amount (₹)</div>
+                            <div class="stat-value" id="statTotalAmount">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Work Orders by Status</h3>
+                    <canvas id="statusChart" height="120"></canvas>
+                </div>
+            </section>
+
+            <!-- CLIENT SCREEN -->
+            <section id="screen-clients" class="screen hidden">
+                <div class="card">
+                    <h3>Add New Client</h3>
+                    <form id="client-form">
+                        <input id="clientName" placeholder="Client Name">
+                        <input id="clientCity" placeholder="City">
+                        <input id="clientGSTIN" placeholder="GSTIN">
+                        <button type="submit" class="btn-primary">Save Client</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Client List</h3>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Client Name</th>
+                            <th>City</th>
+                            <th>GSTIN</th>
+                        </tr>
+                        </thead>
+                        <tbody id="client-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- WORK ORDERS SCREEN -->
+            <section id="screen-orders" class="screen hidden">
+                <div class="card">
+                    <h3>Create Work Order</h3>
+                    <form id="order-form">
+                        <select id="orderClient">
+                            <option value="">Select Client</option>
+                        </select>
+                        <input id="orderNo" placeholder="Work Order No">
+                        <input id="orderAmount" placeholder="Amount (₹)" type="number" step="0.01">
+                        <select id="orderStatus">
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Invoiced">Invoiced</option>
+                        </select>
+                        <button type="submit" class="btn-primary">Save Work Order</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Work Order List</h3>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>WO No.</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody id="order-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- INVOICES SCREEN -->
+            <section id="screen-invoices" class="screen hidden">
+                <div class="card">
+                    <h3>Generate Invoices from Work Orders</h3>
+                    <p class="muted">
+                        Select a work order and click <b>Generate Invoice</b> to download a PDF.
+                    </p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>WO No.</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Invoice</th>
+                        </tr>
+                        </thead>
+                        <tbody id="invoice-orders-table"></tbody>
+                    </table>
+                </div>
+
+                <!-- Hidden Invoice Template -->
+                <div id="invoice-template" class="invoice-template"></div>
+            </section>
+
+            <!-- SETTINGS SCREEN -->
+            <section id="screen-settings" class="screen hidden">
+                <div class="card">
+                    <h3>Add User (Admin Only)</h3>
+                    <form id="addUserForm">
+                        <input id="newUserEmail" placeholder="Email">
+                        <input id="newUserPassword" placeholder="Password">
+                        <select id="newUserRole">
+                            <option value="admin">Admin</option>
+                            <option value="user">User</option>
+                        </select>
+                        <button type="submit" class="btn-primary">Add User</button>
+                    </form>
+                    <p id="addUserMsg" class="info-text"></p>
+                </div>
+
+                <div class="card">
+                    <h3>Change My Password</h3>
+                    <form id="changePassForm">
+                        <input id="currentPass" type="password" placeholder="Current Password">
+                        <input id="newPass" type="password" placeholder="New Password">
+                        <button type="submit" class="btn-primary">Update Password</button>
+                    </form>
+                    <p id="changePassMsg" class="info-text"></p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- MAIN APP SCRIPT -->
+<script src="scripts.js"></script>
+
+</body>
+</html>
